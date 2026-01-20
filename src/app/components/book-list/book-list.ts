@@ -24,7 +24,7 @@ export class BookListComponent implements OnInit, OnDestroy {
   editingBook: Book | null = null;
 
   currentPage = 1;
-  itemsPerPage = 10;
+  itemsPerPage = 8;
   totalPages = 1;
 
   private destroy$ = new Subject<void>();
