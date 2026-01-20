@@ -1,0 +1,76 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow">
+        <div class="card-body p-5">
+          <h2 class="card-title text-center mb-4">
+            <i class="bi bi-box-arrow-in-right"></i> Prisijungimas
+          </h2>
+
+          <div class="alert alert-danger" *ngIf="errorMessage">
+            <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+          </div>
+
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="email" class="form-label">El. paštas</label>
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                formControlName="email"
+                placeholder="vardas@pastas.lt"
+                [class.is-invalid]="email?.invalid && email?.touched"
+              >
+              <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
+                <span *ngIf="email?.errors?.['required']">El. paštas privalomas</span>
+                <span *ngIf="email?.errors?.['email']">Neteisingas el. pašto formatas</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Slaptažodis</label>
+              <input
+                type="password"
+                id="password"
+                class="form-control"
+                formControlName="password"
+                placeholder="••••••••"
+                [class.is-invalid]="password?.invalid && password?.touched"
+              >
+              <div class="invalid-feedback" *ngIf="password?.invalid && password?.touched">
+                <span *ngIf="password?.errors?.['required']">Slaptažodis privalomas</span>
+                <span *ngIf="password?.errors?.['minlength']">
+                  Slaptažodis turi būti bent 6 simbolių
+                </span>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mb-3">
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg"
+                [disabled]="isLoading"
+              >
+                <span *ngIf="!isLoading">
+                  <i class="bi bi-box-arrow-in-right"></i> Prisijungti
+                </span>
+                <span *ngIf="isLoading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Jungiamasi...
+                </span>
+              </button>
+            </div>
+
+            <div class="text-center">
+              <p class="mb-0">
+                Neturite paskyros?
+                <a routerLink="/register" class="text-decoration-none">Registruotis</a>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

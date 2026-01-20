@@ -1,0 +1,171 @@
+<div class="container mt-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>
+          <i class="bi bi-book"></i> Knygos
+        </h2>
+        <button
+          class="btn btn-primary"
+          (click)="openAddBookForm()"
+          [disabled]="isLoading"
+        >
+          Pridėti knygą
+        </button>
+      </div>
+
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-md-9 col-lg-10">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Ieškoti pagal pavadinimą arba ISBN..."
+                  [(ngModel)]="searchTerm"
+                  (keyup.enter)="onSearch()"
+                >
+              </div>
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <div class="d-grid gap-2 d-md-flex">
+                <button
+                  class="btn btn-primary flex-fill"
+                  (click)="onSearch()"
+                  [disabled]="isLoading"
+                >
+                  Ieškoti
+                </button>
+                <button
+                  class="btn btn-outline-secondary"
+                  (click)="clearSearch()"
+                  *ngIf="searchTerm"
+                  [disabled]="isLoading"
+                >
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center my-5" *ngIf="isLoading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Kraunama...</span>
+    </div>
+    <p class="mt-3 text-muted">Kraunamos knygos...</p>
+  </div>
+
+  <div class="row" *ngIf="!isLoading">
+    <div class="col-12" *ngIf="filteredBooks.length === 0">
+      <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle"></i>
+        <span *ngIf="searchTerm">
+          Nerasta knygų pagal paieškos kriterijų "<strong>{{ searchTerm }}</strong>"
+        </span>
+        <span *ngIf="!searchTerm">
+          Knygų sąrašas tuščias. Pridėkite pirmą knygą!
+        </span>
+      </div>
+    </div>
+
+    <div class="col-12" *ngIf="filteredBooks.length > 0">
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+              <tr>
+                <th style="width: 120px;">ISBN</th>
+                <th>Pavadinimas</th>
+                <th>Autoriai</th>
+                <th style="width: 100px;" class="text-center">Puslapiai</th>
+                <th style="width: 150px;" class="text-center">Veiksmai</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let book of paginatedBooks">
+                <td class="align-middle">
+                  <code class="text-primary">{{ book.isbn }}</code>
+                </td>
+                <td class="align-middle">
+                  <strong>{{ book.title }}</strong>
+                  <div class="text-muted small" *ngIf="book.description">
+                    {{ book.description.substring(0, 100) }}
+                    <span *ngIf="book.description.length > 100">...</span>
+                  </div>
+                </td>
+                <td class="align-middle">
+                    <span class="badge bg-secondary me-1" *ngFor="let author of book.authors">
+                      {{ author.name }} {{ author.surname }}
+                    </span>
+                </td>
+                <td class="align-middle text-center">
+                  {{ book.pages }}
+                </td>
+                <td class="align-middle text-center">
+                  <div class="btn-group" role="group">
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="openEditBookForm(book)"
+                      title="Redaguoti"
+                    >
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="deleteBook(book)"
+                      title="Ištrinti"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-footer bg-light" *ngIf="totalPages > 1">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="text-muted">
+              Puslapis {{ currentPage }} iš {{ totalPages }}
+              (Iš viso: {{ filteredBooks.length }} knygų)
+            </div>
+            <div>
+              <button
+                class="btn btn-sm btn-outline-primary me-2"
+                (click)="previousPage()"
+                [disabled]="currentPage === 1"
+              >
+                <i class="bi bi-chevron-left"></i> Atgal
+              </button>
+              <button
+                class="btn btn-sm btn-outline-primary"
+                (click)="nextPage()"
+                [disabled]="currentPage === totalPages"
+              >
+                Pirmyn <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-book-form
+  *ngIf="showBookForm"
+  [book]="editingBook"
+  (closeForm)="closeBookForm()"
+  (bookSaved)="onBookSaved()"
+></app-book-form>

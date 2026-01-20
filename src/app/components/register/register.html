@@ -1,0 +1,124 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="card shadow">
+        <div class="card-body p-5">
+          <h2 class="card-title text-center mb-4">
+            <i class="bi bi-person-plus"></i> Registracija
+          </h2>
+
+          <div class="alert alert-danger" *ngIf="errorMessage">
+            <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+          </div>
+
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="firstName" class="form-label">Vardas</label>
+                <input
+                  type="text"
+                  id="firstName"
+                  class="form-control"
+                  formControlName="firstName"
+                  placeholder="Jonas"
+                  [class.is-invalid]="firstName?.invalid && firstName?.touched"
+                >
+                <div class="invalid-feedback" *ngIf="firstName?.invalid && firstName?.touched">
+                  Vardas turi būti bent 2 simbolių
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="lastName" class="form-label">Pavardė</label>
+                <input
+                  type="text"
+                  id="lastName"
+                  class="form-control"
+                  formControlName="lastName"
+                  placeholder="Jonaitis"
+                  [class.is-invalid]="lastName?.invalid && lastName?.touched"
+                >
+                <div class="invalid-feedback" *ngIf="lastName?.invalid && lastName?.touched">
+                  Pavardė turi būti bent 2 simbolių
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label">El. paštas *</label>
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                formControlName="email"
+                placeholder="vardas@pastas.lt"
+                [class.is-invalid]="email?.invalid && email?.touched"
+              >
+              <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
+                <span *ngIf="email?.errors?.['required']">El. paštas privalomas</span>
+                <span *ngIf="email?.errors?.['email']">Neteisingas el. pašto formatas</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Slaptažodis *</label>
+              <input
+                type="password"
+                id="password"
+                class="form-control"
+                formControlName="password"
+                placeholder="••••••••"
+                [class.is-invalid]="password?.invalid && password?.touched"
+              >
+              <div class="invalid-feedback" *ngIf="password?.invalid && password?.touched">
+                <span *ngIf="password?.errors?.['required']">Slaptažodis privalomas</span>
+                <span *ngIf="password?.errors?.['minlength']">
+                  Slaptažodis turi būti bent 6 simbolių
+                </span>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="confirmPassword" class="form-label">Pakartokite slaptažodį *</label>
+              <input
+                type="password"
+                id="confirmPassword"
+                class="form-control"
+                formControlName="confirmPassword"
+                placeholder="••••••••"
+                [class.is-invalid]="confirmPassword?.invalid && confirmPassword?.touched"
+              >
+              <div class="invalid-feedback" *ngIf="confirmPassword?.invalid && confirmPassword?.touched">
+                <span *ngIf="confirmPassword?.errors?.['required']">Pakartokite slaptažodį</span>
+                <span *ngIf="confirmPassword?.errors?.['mismatch']">Slaptažodžiai nesutampa</span>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mb-3">
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg"
+                [disabled]="isLoading"
+              >
+                <span *ngIf="!isLoading">
+                  <i class="bi bi-person-plus"></i> Registruotis
+                </span>
+                <span *ngIf="isLoading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Registruojama...
+                </span>
+              </button>
+            </div>
+
+            <div class="text-center">
+              <p class="mb-0">
+                Jau turite paskyrą?
+                <a routerLink="/login" class="text-decoration-none">Prisijungti</a>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

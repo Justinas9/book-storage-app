@@ -1,0 +1,205 @@
+
+<div class="modal-backdrop fade show"></div>
+
+<div class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-book"></i>
+          {{ book ? 'Redaguoti knygą' : 'Pridėti naują knygą' }}
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          (click)="close()"
+          [disabled]="isLoading"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-danger" *ngIf="errorMessage">
+          <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+        </div>
+
+        <form [formGroup]="bookForm">
+          <div class="mb-3">
+            <label for="isbn" class="form-label">
+              ISBN *
+              <span class="spinner-border spinner-border-sm ms-2" *ngIf="checkingISBN"></span>
+            </label>
+            <input
+              type="text"
+              id="isbn"
+              class="form-control"
+              formControlName="isbn"
+              placeholder="978-9986-39-123-4"
+              [class.is-invalid]="(isbn?.invalid && isbn?.touched) || isbnExists"
+              [class.is-valid]="isbn?.valid && !isbnExists && isbn?.value"
+            >
+            <div class="invalid-feedback" *ngIf="isbn?.invalid && isbn?.touched">
+              <span *ngIf="isbn?.errors?.['required']">ISBN privalomas</span>
+              <span *ngIf="isbn?.errors?.['pattern']">ISBN gali turėti tik skaičius ir brūkšnelius</span>
+              <span *ngIf="isbn?.errors?.['exists'] || isbnExists">Knyga su tokiu ISBN jau egzistuoja</span>
+            </div>
+            <div class="valid-feedback" *ngIf="isbn?.valid && !isbnExists && isbn?.value">
+              ISBN laisvas
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="title" class="form-label">Pavadinimas *</label>
+            <input
+              type="text"
+              id="title"
+              class="form-control"
+              formControlName="title"
+              placeholder="T-SQL Fundamentals"
+              [class.is-invalid]="title?.invalid && title?.touched"
+            >
+            <div class="invalid-feedback" *ngIf="title?.invalid && title?.touched">
+              <span *ngIf="title?.errors?.['required']">Pavadinimas privalomas</span>
+              <span *ngIf="title?.errors?.['minlength']">Pavadinimas turi būti bent 2 simbolių</span>
+              <span *ngIf="title?.errors?.['maxlength']">Pavadinimas negali būti ilgesnis nei 200 simbolių</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="pages" class="form-label">Puslapių skaičius *</label>
+            <input
+              type="number"
+              id="pages"
+              class="form-control"
+              formControlName="pages"
+              placeholder="50"
+              min="1"
+              max="10000"
+              [class.is-invalid]="pages?.invalid && pages?.touched"
+            >
+            <div class="invalid-feedback" *ngIf="pages?.invalid && pages?.touched">
+              <span *ngIf="pages?.errors?.['required']">Puslapių skaičius privalomas</span>
+              <span *ngIf="pages?.errors?.['min']">Puslapių skaičius turi būti bent 1</span>
+              <span *ngIf="pages?.errors?.['max']">Puslapių skaičius negali viršyti 10000</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label">Aprašymas</label>
+            <textarea
+              id="description"
+              class="form-control"
+              formControlName="description"
+              rows="3"
+              placeholder="Knygos aprašymas..."
+              [class.is-invalid]="description?.invalid && description?.touched"
+            ></textarea>
+            <div class="invalid-feedback" *ngIf="description?.invalid && description?.touched">
+              <span *ngIf="description?.errors?.['maxlength']">Aprašymas negali būti ilgesnis nei 5000 simbolių</span>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <label class="form-label mb-0">Autoriai *</label>
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                (click)="addAuthor()"
+                [disabled]="authors.length >= 10"
+              >
+                Pridėti autorių
+              </button>
+            </div>
+
+            <div formArrayName="authors">
+              <div
+                *ngFor="let author of authors.controls; let i = index"
+                [formGroupName]="i"
+                class="card mb-2"
+              >
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <div class="col-md-5">
+                      <label class="form-label small">Vardas *</label>
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        formControlName="name"
+                        placeholder="Itzik"
+                        [class.is-invalid]="author.get('name')?.invalid && author.get('name')?.touched"
+                      >
+                      <div class="invalid-feedback" *ngIf="author.get('name')?.invalid && author.get('name')?.touched">
+                        <span *ngIf="author.get('name')?.errors?.['required']">Vardas privalomas</span>
+                        <span *ngIf="author.get('name')?.errors?.['minlength']">Vardas turi būti bent 2 simbolių</span>
+                      </div>
+                    </div>
+
+                    <div class="col-md-5">
+                      <label class="form-label small">Pavardė *</label>
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        formControlName="surname"
+                        placeholder="Ben-Gan"
+                        [class.is-invalid]="author.get('surname')?.invalid && author.get('surname')?.touched"
+                      >
+                      <div class="invalid-feedback" *ngIf="author.get('surname')?.invalid && author.get('surname')?.touched">
+                        <span *ngIf="author.get('surname')?.errors?.['required']">Pavardė privaloma</span>
+                        <span *ngIf="author.get('surname')?.errors?.['minlength']">Pavardė turi būti bent 2 simbolių</span>
+                      </div>
+                    </div>
+
+                    <div class="col-md-2 text-end">
+                      <label class="form-label small d-block">&nbsp;</label>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="removeAuthor(i)"
+                        [disabled]="authors.length === 1"
+                        title="Pašalinti autorių"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-warning small mt-2" *ngIf="authors.length === 0">
+              <i class="bi bi-exclamation-triangle"></i>
+              Knyga turi turėti bent vieną autorių
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="close()"
+          [disabled]="isLoading"
+        >
+         Atšaukti
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="onSubmit()"
+          [disabled]="isLoading || bookForm.invalid || isbnExists"
+        >
+          <span *ngIf="!isLoading">
+            {{ book ? 'Atnaujinti' : 'Pridėti' }}
+          </span>
+          <span *ngIf="isLoading">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Išsaugoma...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
